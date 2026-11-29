@@ -104,3 +104,4 @@ Web|Basic HTML Table to CSV Converter
 File|Folder Size Reporter
 Automation|Web Form Filler
 Automation|Simple Task Scheduler
+Utilities|YAML to JSON Converter
