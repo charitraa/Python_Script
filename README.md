@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-01 — **Duplicate Line Remover** (Utilities) — [2026-12-01_duplicate_line_remover.py](Utilities/2026-12-01_duplicate_line_remover.py)
 - 2026-11-29 — **YAML to JSON Converter** (Utilities) — [2026-11-29_yaml_to_json_converter.py](Utilities/2026-11-29_yaml_to_json_converter.py)
 - 2026-11-28 — **Simple Task Scheduler** (Automation) — [2026-11-28_simple_task_scheduler.py](Automation/2026-11-28_simple_task_scheduler.py)
 - 2026-11-26 — **Web Form Filler** (Automation) — [2026-11-26_web_form_filler.py](Automation/2026-11-26_web_form_filler.py)

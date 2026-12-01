@@ -105,3 +105,4 @@ File|Folder Size Reporter
 Automation|Web Form Filler
 Automation|Simple Task Scheduler
 Utilities|YAML to JSON Converter
+Utilities|Duplicate Line Remover
