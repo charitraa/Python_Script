@@ -108,3 +108,4 @@ Utilities|YAML to JSON Converter
 Utilities|Duplicate Line Remover
 Utilities|Markdown Table Generator
 Utilities|World Clock Tool
+Utilities|ASCII Art Generator
