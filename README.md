@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-05 — **Flashcard Quiz App** (Projects) — [2026-12-05_flashcard_quiz_app.py](Projects/2026-12-05_flashcard_quiz_app.py)
 - 2026-12-04 — **ASCII Art Generator** (Utilities) — [2026-12-04_ascii_art_generator.py](Utilities/2026-12-04_ascii_art_generator.py)
 - 2026-12-03 — **World Clock Tool** (Utilities) — [2026-12-03_world_clock_tool.py](Utilities/2026-12-03_world_clock_tool.py)
 - 2026-12-02 — **Markdown Table Generator** (Utilities) — [2026-12-02_markdown_table_generator.py](Utilities/2026-12-02_markdown_table_generator.py)
