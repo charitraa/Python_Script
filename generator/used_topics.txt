@@ -110,3 +110,4 @@ Utilities|Markdown Table Generator
 Utilities|World Clock Tool
 Utilities|ASCII Art Generator
 Projects|Flashcard Quiz App
+Utilities|Stopwatch and Lap Timer
