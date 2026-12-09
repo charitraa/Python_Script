@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-09 — **SSL Certificate Expiry Checker** (Security) — [2026-12-09_ssl_certificate_expiry_checker.py](Security/2026-12-09_ssl_certificate_expiry_checker.py)
 - 2026-12-08 — **Countdown Timer with Sound Alert** (Utilities) — [2026-12-08_countdown_timer_with_sound_alert.py](Utilities/2026-12-08_countdown_timer_with_sound_alert.py)
 - 2026-12-06 — **Stopwatch and Lap Timer** (Utilities) — [2026-12-06_stopwatch_and_lap_timer.py](Utilities/2026-12-06_stopwatch_and_lap_timer.py)
 - 2026-12-05 — **Flashcard Quiz App** (Projects) — [2026-12-05_flashcard_quiz_app.py](Projects/2026-12-05_flashcard_quiz_app.py)
