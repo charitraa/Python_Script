@@ -113,3 +113,4 @@ Projects|Flashcard Quiz App
 Utilities|Stopwatch and Lap Timer
 Utilities|Countdown Timer with Sound Alert
 Security|SSL Certificate Expiry Checker
+Utilities|Tip Calculator
