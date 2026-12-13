@@ -237,7 +237,7 @@ def scrape_article(url: str) -> News:
     og_url = _meta(soup, "og:url")
     final_url = urljoin(r.url, og_url) if og_url else r.url
     h = host_of(r.url)
-    source = SOURCE_NAMES.get(h) or _meta(soup, "og:site_name") or h
+    source = SOURCE_NAMES.get(h) or (_meta(soup, "og:site_name") or "").strip(" -|–—") or h
 
     raw_title = _meta(soup, "og:title", "twitter:title") or (soup.title.string if soup.title else "") or ""
     h1 = soup.find("h1")
@@ -300,9 +300,18 @@ class CMS:
         if token:  # backend may use a cookie, a bearer token, or both
             self.s.headers["Authorization"] = f"Bearer {token}"
 
-    def existing_links(self, limit: int = 200) -> set[str]:
-        body = self._check(self.s.get(f"{self.base}/news", params={"page": 1, "limit": limit}, timeout=30))
-        return {norm(n.get("link") or "") for n in body.get("data") or []}
+    def existing_links(self) -> set[str]:
+        """All links already in the CMS. The API allows limit 1-100, so walk every page."""
+        links: set[str] = set()
+        page = 1
+        while True:
+            body = self._check(self.s.get(f"{self.base}/news",
+                                          params={"page": page, "limit": 100}, timeout=30))
+            links |= {norm(n["link"]) for n in body.get("data") or [] if n.get("link")}
+            pg = body.get("pagination") or {}
+            if not pg.get("hasNextPage") or page >= (pg.get("totalPages") or page):
+                return links
+            page += 1
 
     def create(self, news: News) -> int:
         body = self._check(self.s.post(f"{self.base}/news", json=news.payload(), timeout=30))
@@ -381,18 +390,18 @@ def main() -> int:
         print("No links found.")
         return 1
 
-    cms = None
+    cms = CMS()
     existing: set[str] = set()
     if not args.dry_run:
-        cms = CMS()
         user = os.environ.get("LBEF_USERNAME") or input("CMS username: ")
         pw = os.environ.get("LBEF_PASSWORD") or getpass.getpass("CMS password: ")
         cms.login(user, pw)
         print("✓ logged in")
-        try:
-            existing = cms.existing_links()
-        except Exception as e:
-            print(f"! could not fetch existing news for duplicate check: {e}")
+    try:
+        existing = cms.existing_links()
+        print(f"✓ {len(existing)} links already in CMS (duplicate check)")
+    except Exception as e:
+        print(f"! could not fetch existing news for duplicate check: {e}")
 
     # Interactive prompts must read from the terminal even if links came via a pipe.
     if not args.yes and not args.dry_run and not sys.stdin.isatty():
