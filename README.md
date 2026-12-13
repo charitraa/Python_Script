@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-13 — **UUID Generator** (Utilities) — [2026-12-13_uuid_generator.py](Utilities/2026-12-13_uuid_generator.py)
 - 2026-12-12 — **World Time Zone Meeting Planner** (Utilities) — [2026-12-12_world_time_zone_meeting_planner.py](Utilities/2026-12-12_world_time_zone_meeting_planner.py)
 - 2026-12-11 — **Random Quote Generator** (Utilities) — [2026-12-11_random_quote_generator.py](Utilities/2026-12-11_random_quote_generator.py)
 - 2026-12-10 — **Tip Calculator** (Utilities) — [2026-12-10_tip_calculator.py](Utilities/2026-12-10_tip_calculator.py)
