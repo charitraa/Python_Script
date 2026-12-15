@@ -32,7 +32,7 @@ import re
 import sys
 from dataclasses import dataclass, asdict
 from datetime import date, datetime
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse, urlunparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -45,6 +45,7 @@ UA = (
 URL_RE = re.compile(r"https?://[^\s<>\"']+")
 VIDEO_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "facebook.com", "fb.watch")
 MAX_CONTENT_CHARS = 1500
+LINK_MAX = 191  # backend truncates News.link at this length
 
 # Friendly names for sites whose og:site_name is missing or ugly.
 SOURCE_NAMES = {
@@ -55,6 +56,18 @@ SOURCE_NAMES = {
     "edusanjal.com": "Edusanjal",
     "khabareducation.com": "Khabar Education",
     "noblekhabar.com": "Noble Khabar",
+    "khabargen.com": "Khabargen",
+    "gorkhapatraonline.com": "Gorkhapatra",
+    "baahrakhari.com": "Baahrakhari",
+    "ratopati.com": "Ratopati",
+    "taxkhabar.com": "Tax Khabar",
+    "tathyapati.com": "Tathyapati",
+    "niti365.com": "Niti 365",
+    "satyagrahaonline.com": "Satyagraha Online",
+    "xraynepal.com": "Xray Nepal",
+    "corporatenepal.com": "Corporate Nepal",
+    "arthikpati.com": "Arthikpati",
+    "arthikawaj.com": "Arthik Awaj",
     "nepalnews.com": "Nepal News",
     "kathmandupost.com": "The Kathmandu Post",
     "onlinekhabar.com": "Onlinekhabar",
@@ -81,16 +94,37 @@ class News:
     def payload(self) -> dict:
         d = asdict(self)
         d.pop("image_url")
+        # Backend link column holds 191 chars; percent-encoded Nepali URLs are often longer.
+        # The decoded form is much shorter and browsers re-encode it automatically.
+        if len(d["link"]) > LINK_MAX:
+            d["link"] = unquote(d["link"])
+        if len(d["link"]) > LINK_MAX:
+            raise ValueError(f"link is {len(d['link'])} chars, backend stores only {LINK_MAX}")
         return d
 
 
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
+TRACKING = re.compile(r"^(utm_\w+|fbclid|gclid|igshid|mibextid|ref|share_id|si)$", re.I)
+
+
+def strip_tracking(url: str) -> str:
+    p = urlparse(url)
+    q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if not TRACKING.match(k)]
+    return urlunparse(p._replace(query=urlencode(q), fragment=""))
+
+
 def extract_urls(text: str) -> list[str]:
     seen, out = set(), []
     for u in URL_RE.findall(text):
         u = u.rstrip(".,);]")
+        # Facebook outbound redirect: l.facebook.com/l.php?u=<real link>
+        if host_of(u) in ("l.facebook.com", "lm.facebook.com"):
+            real = dict(parse_qsl(urlparse(u).query)).get("u")
+            if real:
+                u = real
+        u = strip_tracking(u)
         if u not in seen:
             seen.add(u)
             out.append(u)
@@ -268,9 +302,38 @@ def scrape_article(url: str) -> News:
 
 
 def scrape(url: str) -> News:
+    if urlparse(url).path.lower().endswith(".pdf"):
+        raise ValueError("PDF / e-paper link, not an article page (enter it manually if needed)")
     if any(v in host_of(url) for v in VIDEO_HOSTS):
-        return scrape_video(url)
-    return scrape_article(url)
+        try:
+            n = scrape_video(url)
+        except Exception:
+            n = scrape_article(url)  # yt-dlp can't read it: fall back to the page's og: tags
+    else:
+        n = scrape_article(url)
+    return tidy(n, url)
+
+
+def tidy(n: News, url: str) -> News:
+    h = host_of(url)
+    # Facebook og:title looks like "12 reactions | <title> | <Page name>"
+    if "facebook.com" in h or "fb.watch" in h:
+        parts = [x.strip() for x in n.title.split(" | ")]
+        if parts and re.match(r"^[\d.,KkMm]+ (reactions?|views?|comments?)$", parts[0]):
+            parts = parts[1:]
+        if len(parts) >= 2:
+            n.source = f"{parts[-1]} (Facebook)"
+            parts = parts[:-1]
+        n.title = " | ".join(parts)
+        if "(Facebook)" not in n.source:
+            n.source = "Facebook"
+        n.link = url
+    n.title = re.sub(r"\s+#\S+", "", n.title).strip()  # drop trailing hashtags
+    # og:site_name that is just a URL/hostname -> readable name
+    if n.source.startswith("http") or "." in n.source and " " not in n.source:
+        base = host_of(n.source if n.source.startswith("http") else "https://" + n.source)
+        n.source = SOURCE_NAMES.get(base) or base.split(".")[0].capitalize()
+    return n
 
 
 # --------------------------------------------------------------------------- #
@@ -307,7 +370,13 @@ class CMS:
         while True:
             body = self._check(self.s.get(f"{self.base}/news",
                                           params={"page": page, "limit": 100}, timeout=30))
-            links |= {norm(n["link"]) for n in body.get("data") or [] if n.get("link")}
+            for item in body.get("data") or []:
+                link = (item.get("link") or "").strip()
+                if not link:
+                    continue
+                links.add(norm(link))
+                if len(link) >= LINK_MAX:  # cut off by the backend: keep raw prefix for matching
+                    links.add("TRUNC:" + link.lower())
             pg = body.get("pagination") or {}
             if not pg.get("hasNextPage") or page >= (pg.get("totalPages") or page):
                 return links
@@ -341,9 +410,20 @@ class CMS:
         self._check(self.s.put(f"{self.base}/news/upload/{news_id}", files=files, timeout=60))
 
 
+def is_dup(url: str, existing: set[str]) -> bool:
+    key = norm(url)
+    if key in existing:
+        return True
+    # Older posts may have a link cut off at 191 chars: match those by raw prefix.
+    raw = url.strip().lower()
+    return any(e.startswith("TRUNC:") and raw.startswith(e[6:]) for e in existing)
+
+
 def norm(url: str) -> str:
-    p = urlparse(url.strip())
-    return (host_of(url) + p.path.rstrip("/") + ("?" + p.query if p.query else "")).lower()
+    """Comparable form of a URL: no www, no trailing slash, no tracking params, decoded."""
+    url = strip_tracking(url.strip())
+    p = urlparse(url)
+    return unquote(host_of(url) + p.path.rstrip("/") + ("?" + p.query if p.query else "")).lower()
 
 
 # --------------------------------------------------------------------------- #
@@ -432,7 +512,11 @@ def main() -> int:
                 continue
         show(n)
 
-        if norm(n.link) in existing or norm(url) in existing:
+        if not n.title.strip():
+            print("  ✗ no title found, skipping (re-run without -y to enter it manually)")
+            failed += 1
+            continue
+        if is_dup(n.link, existing) or is_dup(url, existing):
             print("  ↷ already in CMS, skipping")
             skipped += 1
             continue
