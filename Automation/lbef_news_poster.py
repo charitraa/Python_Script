@@ -57,6 +57,12 @@ SOURCE_NAMES = {
     "khabareducation.com": "Khabar Education",
     "noblekhabar.com": "Noble Khabar",
     "khabargen.com": "Khabargen",
+    "corporatekhabar.com": "Corporate Khabar",
+    "samagrabichar.com": "Samagra Bichar",
+    "biznessviews.com": "BiznessViews",
+    "nagariknews.com": "Nagarik News",
+    "enewspana.com": "Enewspana",
+    "bizshala.com": "Bizshala",
     "gorkhapatraonline.com": "Gorkhapatra",
     "baahrakhari.com": "Baahrakhari",
     "ratopati.com": "Ratopati",
@@ -113,6 +119,29 @@ def strip_tracking(url: str) -> str:
     p = urlparse(url)
     q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if not TRACKING.match(k)]
     return urlunparse(p._replace(query=urlencode(q), fragment=""))
+
+
+FALLBACK_DATE: str | None = None  # date the link was shared; used when the page has no date
+WA_STAMP = re.compile(r"^\[?(\d{1,2})/(\d{1,2})/(\d{2,4}),", re.M)
+
+
+def shared_dates(text: str) -> dict[str, str]:
+    """Map each link to the date of the WhatsApp message it was posted in (M/D/YY)."""
+    out: dict[str, str] = {}
+    current = None
+    for line in text.splitlines():
+        m = WA_STAMP.match(line)
+        if m:
+            mo, d, y = map(int, m.groups())
+            y = y + 2000 if y < 100 else y
+            try:
+                current = date(y, mo, d).isoformat()
+            except ValueError:
+                current = None
+        if current:
+            for u in extract_urls(line):
+                out.setdefault(u, current)
+    return out
 
 
 def extract_urls(text: str) -> list[str]:
@@ -197,7 +226,7 @@ def scrape_video(url: str) -> News:
     channel = info.get("channel") or info.get("uploader")
     if channel:
         source = f"{channel} ({source})" if source in ("YouTube", "TikTok") else source
-    published = parse_date(info.get("upload_date")) or date.today().isoformat()
+    published = parse_date(info.get("upload_date")) or FALLBACK_DATE or date.today().isoformat()
     desc = (info.get("description") or "").strip()
     title = (info.get("title") or "").strip() or desc.split("\n")[0][:150]
     return News(
@@ -282,6 +311,7 @@ def scrape_article(url: str) -> News:
                          "datePublished", "pubdate", "publish-date"))
         or parse_date(_jsonld_date(soup))
         or parse_date(url)
+        or FALLBACK_DATE
         or date.today().isoformat()
     )
 
@@ -466,6 +496,7 @@ def main() -> int:
         print("Paste links / WhatsApp messages, then press Ctrl-D:")
         text = sys.stdin.read()
     urls = extract_urls(text)
+    dates = shared_dates(text)
     if not urls:
         print("No links found.")
         return 1
@@ -494,6 +525,8 @@ def main() -> int:
     for i, url in enumerate(urls, 1):
         print(f"\n[{i}/{len(urls)}] {url}")
         try:
+            global FALLBACK_DATE
+            FALLBACK_DATE = dates.get(url)
             n = scrape(url)
         except Exception as e:
             print(f"  ✗ scrape failed: {str(e).splitlines()[0][:200]}")
