@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-15 — **Favicon Downloader** (Web) — [2026-12-15_favicon_downloader.py](Web/2026-12-15_favicon_downloader.py)
 - 2026-12-14 — **Flashlight App Control Simulator** (Projects) — [2026-12-14_flashlight_app_control_simulator.py](Projects/2026-12-14_flashlight_app_control_simulator.py)
 - 2026-12-13 — **UUID Generator** (Utilities) — [2026-12-13_uuid_generator.py](Utilities/2026-12-13_uuid_generator.py)
 - 2026-12-12 — **World Time Zone Meeting Planner** (Utilities) — [2026-12-12_world_time_zone_meeting_planner.py](Utilities/2026-12-12_world_time_zone_meeting_planner.py)
