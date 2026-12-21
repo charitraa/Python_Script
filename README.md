@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-21 — **Flashcard Creator and Printer** (Projects) — [2026-12-21_flashcard_creator_and_printer.py](Projects/2026-12-21_flashcard_creator_and_printer.py)
 - 2026-12-20 — **World Currency Denomination Calculator** (Utilities) — [2026-12-20_world_currency_denomination_calculator.py](Utilities/2026-12-20_world_currency_denomination_calculator.py)
 - 2026-12-19 — **World Time Zone Meeting Planner** (Utilities) — [2026-12-19_world_time_zone_meeting_planner.py](Utilities/2026-12-19_world_time_zone_meeting_planner.py)
 - 2026-12-17 — **World Timezone Converter** (Utilities) — [2026-12-17_world_timezone_converter.py](Utilities/2026-12-17_world_timezone_converter.py)
