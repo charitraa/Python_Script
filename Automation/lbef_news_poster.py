@@ -57,6 +57,15 @@ SOURCE_NAMES = {
     "khabareducation.com": "Khabar Education",
     "noblekhabar.com": "Noble Khabar",
     "khabargen.com": "Khabargen",
+    "thahakhabar.com": "Thaha Khabar",
+    "beemadarpan.com": "Beema Darpan",
+    "b360nepal.com": "B360 National",
+    "nayapatrikadaily.com": "Naya Patrika",
+    "eparewa.com": "eParewa",
+    "hamropatro.com": "Hamro Patro",
+    "ictsamachar.com": "ICT Samachar",
+    "rajyadainik.com": "Rajya Dainik",
+    "newsnepalhd.com": "News Nepal HD",
     "corporatekhabar.com": "Corporate Khabar",
     "samagrabichar.com": "Samagra Bichar",
     "biznessviews.com": "BiznessViews",
@@ -199,7 +208,7 @@ def parse_date(value: str | None) -> str | None:
 def clean_title(title: str, source: str) -> str:
     title = re.sub(r"\s+", " ", title).strip()
     # Strip " - Sitename" / " | Sitename" suffixes
-    for sep in (" - ", " | ", " – ", " — "):
+    for sep in (" :: ", " - ", " | ", " – ", " — "):
         if sep in title:
             head, tail = title.rsplit(sep, 1)
             if len(tail) <= 40 and (
