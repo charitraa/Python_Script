@@ -124,3 +124,4 @@ Utilities|World Timezone Converter
 Utilities|World Time Zone Meeting Planner
 Utilities|World Currency Denomination Calculator
 Projects|Flashcard Creator and Printer
+Utilities|Internet Speed Test Logger
