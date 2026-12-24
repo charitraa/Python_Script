@@ -126,3 +126,4 @@ Utilities|World Currency Denomination Calculator
 Projects|Flashcard Creator and Printer
 Utilities|Internet Speed Test Logger
 Utilities|World Time Zone Difference Calculator
+Utilities|World Time Zone Meeting Planner
