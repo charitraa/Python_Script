@@ -41,6 +41,7 @@ Two folders sit outside that rotation:
 ## Latest Scripts
 
 <!-- LATEST_SCRIPTS_START -->
+- 2026-12-25 — **World Timezone Meeting Planner** (Utilities) — [2026-12-25_world_timezone_meeting_planner.py](Utilities/2026-12-25_world_timezone_meeting_planner.py)
 - 2026-12-24 — **World Time Zone Meeting Planner** (Utilities) — [2026-12-24_world_time_zone_meeting_planner.py](Utilities/2026-12-24_world_time_zone_meeting_planner.py)
 - 2026-12-23 — **World Time Zone Difference Calculator** (Utilities) — [2026-12-23_world_time_zone_difference_calculator.py](Utilities/2026-12-23_world_time_zone_difference_calculator.py)
 - 2026-12-22 — **Internet Speed Test Logger** (Utilities) — [2026-12-22_internet_speed_test_logger.py](Utilities/2026-12-22_internet_speed_test_logger.py)
