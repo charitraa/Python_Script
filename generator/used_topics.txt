@@ -128,3 +128,4 @@ Utilities|Internet Speed Test Logger
 Utilities|World Time Zone Difference Calculator
 Utilities|World Time Zone Meeting Planner
 Utilities|World Timezone Meeting Planner
+Utilities|World Sunrise and Sunset Calculator
